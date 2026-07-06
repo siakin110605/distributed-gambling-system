@@ -173,14 +173,14 @@ public class ReduceHandler extends Thread {
             result.append(entry.getKey())
                   .append(":")
                   .append(val >= 0 ? "+" : "")
-                  .append(String.format("%.2f", val))
+                  .append(String.format(Locale.US, "%.2f", val))
                   .append(", ");
         }
 
         // Prosthetoume to Total
         result.append("Total:")
               .append(grandTotal >= 0 ? "+" : "")
-              .append(String.format("%.2f", grandTotal))
+              .append(String.format(Locale.US, "%.2f", grandTotal))
               .append(" FUN");
 
         return "RESULT|" + result.toString();
@@ -215,7 +215,7 @@ public class ReduceHandler extends Thread {
         }
 
         String sign = grandTotal >= 0 ? "+" : "";
-        return "RESULT|Total Profit/Loss: " + sign + String.format("%.2f", grandTotal) + " FUN";
+        return "RESULT|Total Profit/Loss: " + sign + String.format(Locale.US, "%.2f", grandTotal) + " FUN";
     }
 
     // ── Voithitikh: exagwgh GameName apo JSON string ─────────────────

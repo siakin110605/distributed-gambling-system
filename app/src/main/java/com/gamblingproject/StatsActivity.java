@@ -51,12 +51,12 @@ public class StatsActivity extends AppCompatActivity {
             mainHandler.post(() -> {
                 showLoading(false);
                 if (response == null || response.startsWith("ERROR")) {
-                    tvResult.setTextColor(0xFFFF5555);
+                    tvResult.setTextColor(getColor(R.color.loss_red));
                     tvResult.setText("Σφάλμα: " + response);
                     return;
                 }
-                tvResult.setTextColor(0xFF00FF88);
-                tvResult.setText("👤 Στατιστικά Παίκτη: " + playerId + "\n\n" + response);
+                tvResult.setTextColor(getColor(R.color.text_primary));
+                tvResult.setText("👤 Στατιστικά Παίκτη: " + playerId + "\n\n" + formatStats(response));
             });
         });
     }
@@ -77,12 +77,12 @@ public class StatsActivity extends AppCompatActivity {
             mainHandler.post(() -> {
                 showLoading(false);
                 if (response == null || response.startsWith("ERROR")) {
-                    tvResult.setTextColor(0xFFFF5555);
+                    tvResult.setTextColor(getColor(R.color.loss_red));
                     tvResult.setText("Σφάλμα: " + response);
                     return;
                 }
-                tvResult.setTextColor(0xFF00FF88);
-                tvResult.setText("🏢 Στατιστικά Provider: " + provider + "\n\n" + response);
+                tvResult.setTextColor(getColor(R.color.text_primary));
+                tvResult.setText("🏢 Στατιστικά Provider: " + provider + "\n\n" + formatStats(response));
             });
         });
     }
@@ -92,5 +92,19 @@ public class StatsActivity extends AppCompatActivity {
         btnStatsPlayer.setEnabled(!show);
         btnStatsProvider.setEnabled(!show);
         if (show) tvResult.setText("");
+    }
+
+    // Format: "RESULT|game1:+100, game2:-50, Total:+50 FUN" -> μία γραμμή ανά τιμή
+    private String formatStats(String response) {
+        String[] parts = response.split("\\|", 2);
+        if (parts.length < 2) return response;
+
+        StringBuilder sb = new StringBuilder();
+        for (String entry : parts[1].split(",\\s*")) {
+            if (!entry.trim().isEmpty()) {
+                sb.append("• ").append(entry.trim()).append("\n");
+            }
+        }
+        return sb.length() > 0 ? sb.toString().trim() : response;
     }
 }

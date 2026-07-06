@@ -58,7 +58,7 @@ public class BalanceActivity extends AppCompatActivity {
                 btnAddBalance.setEnabled(true);
 
                 if (response == null || response.startsWith("ERROR")) {
-                    tvResult.setTextColor(0xFFFF5555);
+                    tvResult.setTextColor(getColor(R.color.loss_red));
                     tvResult.setText("Σφάλμα: " + response);
                     return;
                 }
@@ -66,11 +66,11 @@ public class BalanceActivity extends AppCompatActivity {
                 // Format: OK|newBalance
                 if (response.startsWith("OK|")) {
                     String newBalance = response.split("\\|")[1];
-                    tvResult.setTextColor(0xFF00FF88);
+                    tvResult.setTextColor(getColor(R.color.win_green));
                     tvResult.setText("✅ Επιτυχία!\nΝέο Balance: " + newBalance + " FUN");
                     etAmount.setText("");
                 } else {
-                    tvResult.setTextColor(0xFFFFFFFF);
+                    tvResult.setTextColor(getColor(R.color.text_primary));
                     tvResult.setText(response);
                 }
             });

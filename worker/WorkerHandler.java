@@ -19,6 +19,10 @@ import shared.Game;
  *   RATE_GAME|playerId|gameName|stars      → OK|newStars ή ERROR|msg
  *   STATS_PROVIDER|providerName            → STATS|game1:+100;game2:-50;
  *   STATS_PLAYER|playerId                  → STATS|total:+200;
+ *   REPLICATE_BET|playerId|gameName|bet|winAmount → OK
+ *       (εσωτερικό μήνυμα Master→Worker· εφαρμόζει σε αυτόν τον κόμβο
+ *        το ήδη αποφασισμένο αποτέλεσμα ενός πονταρίσματος που έπαιξε ο
+ *        replica/primary του, ώστε τα στατιστικά να μείνουν συγχρονισμένα)
  */
 public class WorkerHandler extends Thread {
 
@@ -75,6 +79,7 @@ public class WorkerHandler extends Thread {
                 case "RATE_GAME":     return handleRateGame(parts);
                 case "STATS_PROVIDER":return handleStatsProvider(parts);
                 case "STATS_PLAYER":  return handleStatsPlayer(parts);
+                case "REPLICATE_BET": return handleReplicateBet(parts);
                 default:              return "ERROR|Unknown command: " + command;
             }
         } catch (Exception e) {
@@ -202,6 +207,32 @@ public class WorkerHandler extends Thread {
             + " game=" + gameName + " " + result);
 
         return BetLogic.toProtocol(result);
+    }
+
+    // ── REPLICATE_BET ────────────────────────────────────────────────
+    /**
+     * Εφαρμόζει σε αυτόν τον κόμβο (replica ή primary) ένα αποτέλεσμα
+     * πονταρίσματος που ήδη αποφασίστηκε από τον άλλο κόμβο, ώστε το
+     * balance και τα στατιστικά (game/player profit) να μείνουν
+     * συγχρονισμένα και στους δύο (bonus: active replication).
+     *
+     * ΔΕΝ ξαναπαίρνουμε τυχαίο αριθμό από τον SRG — απλά αντιγράφουμε
+     * το ήδη υπολογισμένο αποτέλεσμα.
+     */
+    private String handleReplicateBet(String[] parts) {
+        if (parts.length < 5) return "ERROR|Invalid REPLICATE_BET format";
+
+        String playerId  = parts[1];
+        String gameName  = parts[2];
+        double betAmount = Double.parseDouble(parts[3]);
+        double winAmount = Double.parseDouble(parts[4]);
+
+        playerStore.applyReplicatedBet(playerId, gameName, betAmount, winAmount);
+
+        System.out.println("[WorkerHandler] Replicated bet applied: player=" + playerId
+            + " game=" + gameName + " bet=" + betAmount + " win=" + winAmount);
+
+        return "OK";
     }
 
     // ── ADD_BALANCE ──────────────────────────────────────────────────

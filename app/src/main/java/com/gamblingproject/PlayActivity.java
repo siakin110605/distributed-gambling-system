@@ -8,6 +8,8 @@ import android.view.View;
 import android.widget.*;
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.Locale;
+
 public class PlayActivity extends AppCompatActivity {
 
     private TextView tvGameName, tvGameInfo, tvResult;
@@ -75,21 +77,21 @@ public class PlayActivity extends AppCompatActivity {
                 btnPlay.setEnabled(true);
 
                 if (response == null || response.startsWith("ERROR")) {
-                    tvResult.setTextColor(0xFFFF5555);
+                    tvResult.setTextColor(getColor(R.color.loss_red));
                     tvResult.setText("Σφάλμα: " + response);
                     return;
                 }
 
                 if (response.startsWith("WIN|")) {
                     double amount = Double.parseDouble(response.split("\\|")[1]);
-                    tvResult.setTextColor(0xFF00FF88);
-                    tvResult.setText("🎉 ΚΕΡΔΙΣΕΣ!\n+" + String.format("%.2f", amount) + " FUN");
+                    tvResult.setTextColor(getColor(R.color.win_green));
+                    tvResult.setText("🎉 ΚΕΡΔΙΣΕΣ!\n+" + String.format(Locale.US, "%.2f", amount) + " FUN");
                 } else if (response.startsWith("LOSS|")) {
                     double amount = Double.parseDouble(response.split("\\|")[1]);
-                    tvResult.setTextColor(0xFFFF5555);
-                    tvResult.setText("😔 ΕΧΑΣΕΣ\n-" + String.format("%.2f", amount) + " FUN");
+                    tvResult.setTextColor(getColor(R.color.loss_red));
+                    tvResult.setText("😔 ΕΧΑΣΕΣ\n-" + String.format(Locale.US, "%.2f", amount) + " FUN");
                 } else {
-                    tvResult.setTextColor(0xFFFFFFFF);
+                    tvResult.setTextColor(getColor(R.color.text_primary));
                     tvResult.setText(response);
                 }
 

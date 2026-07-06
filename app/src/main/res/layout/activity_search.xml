@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="24dp"
-    android:background="#1A1A2E">
+    android:background="@color/bg_dark">
 
     <!-- Τίτλος -->
     <TextView
@@ -12,62 +12,70 @@
         android:layout_height="wrap_content"
         android:text="🔍 Αναζήτηση Παιχνιδιών"
         android:textSize="22sp"
-        android:textColor="#E94560"
+        android:textColor="@color/accent"
         android:textStyle="bold"
-        android:layout_marginBottom="24dp"/>
+        android:layout_marginBottom="20dp"/>
 
-    <!-- Φίλτρο Αστεριών -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Ελάχιστα Αστέρια (1-5, 0=όλα):"
-        android:textColor="#CCCCCC"
-        android:textSize="14sp"
-        android:layout_marginBottom="4dp"/>
-
-    <EditText
-        android:id="@+id/etStars"
+    <!-- Φίλτρα σε κάρτα -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="0"
-        android:textColorHint="#888888"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#E94560"
-        android:inputType="number"
-        android:padding="10dp"
-        android:layout_marginBottom="16dp"/>
+        android:orientation="vertical"
+        android:background="@drawable/bg_card"
+        android:padding="16dp"
+        android:layout_marginBottom="16dp">
 
-    <!-- Φίλτρο Risk -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Επίπεδο Ρίσκου:"
-        android:textColor="#CCCCCC"
-        android:textSize="14sp"
-        android:layout_marginBottom="4dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ελάχιστα Αστέρια (1-5, 0=όλα)"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:layout_marginBottom="4dp"/>
 
-    <Spinner
-        android:id="@+id/spinnerRisk"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:backgroundTint="#E94560"
-        android:layout_marginBottom="16dp"/>
+        <EditText
+            android:id="@+id/etStars"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="0"
+            android:textColorHint="@color/text_muted"
+            android:textColor="@color/text_primary"
+            android:background="@drawable/bg_input"
+            android:inputType="number"
+            android:padding="10dp"
+            android:layout_marginBottom="16dp"/>
 
-    <!-- Φίλτρο Bet Category -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Κατηγορία Πονταρίσματος:"
-        android:textColor="#CCCCCC"
-        android:textSize="14sp"
-        android:layout_marginBottom="4dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Επίπεδο Ρίσκου"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:layout_marginBottom="4dp"/>
 
-    <Spinner
-        android:id="@+id/spinnerBet"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:backgroundTint="#E94560"
-        android:layout_marginBottom="24dp"/>
+        <Spinner
+            android:id="@+id/spinnerRisk"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_input"
+            android:padding="8dp"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Κατηγορία Πονταρίσματος"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:layout_marginBottom="4dp"/>
+
+        <Spinner
+            android:id="@+id/spinnerBet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_input"
+            android:padding="8dp"/>
+    </LinearLayout>
 
     <!-- Κουμπί Αναζήτησης -->
     <Button
@@ -75,9 +83,9 @@
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:text="Αναζήτηση"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#E94560"
-        android:layout_marginBottom="16dp"/>
+        android:textColor="@color/text_primary"
+        android:backgroundTint="@color/accent"
+        android:layout_marginBottom="12dp"/>
 
     <!-- Loading indicator -->
     <ProgressBar
@@ -94,22 +102,17 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Τα αποτελέσματα θα εμφανιστούν εδώ..."
-        android:textColor="#888888"
+        android:textColor="@color/text_muted"
         android:textSize="13sp"
         android:layout_marginBottom="8dp"/>
 
-    <ScrollView
+    <ListView
+        android:id="@+id/listGames"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <ListView
-            android:id="@+id/listGames"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:divider="#333333"
-            android:dividerHeight="1dp"/>
-
-    </ScrollView>
+        android:layout_weight="1"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:clipToPadding="false"/>
 
 </LinearLayout>

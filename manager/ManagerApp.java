@@ -228,14 +228,15 @@ public class ManagerApp {
             System.out.println("❌ Δεν ήρθε απάντηση.");
             return;
         }
-        // Ta statistika erxontai ws "STATS|game1:+100;game2:-50"
+        // Ta statistika erxontai ws "RESULT|game1:+100, game2:-50, Total:+50 FUN"
+        // h "RESULT|Total Profit/Loss: -200 FUN"
 
-        String[] parts = response.split("\\|");
+        String[] parts = response.split("\\|", 2);
         if (parts.length > 1) {
-            String[] entries = parts[1].split(";");
+            String[] entries = parts[1].split(",\\s*");
             for (String entry : entries) {
-                if (!entry.isEmpty()) {
-                    System.out.println("  • " + entry);
+                if (!entry.trim().isEmpty()) {
+                    System.out.println("  • " + entry.trim());
                 }
             }
         } else {

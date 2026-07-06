@@ -137,24 +137,54 @@ public class ClientHandler extends Thread {
     int primaryIdx = Master.getWorkerIndex(gameName, workers.size());
     int replicaIdx = Master.getReplicaIndex(gameName, workers.size());
 
+    String response;
+    int servedBy;
+
     // Δοκιμάζουμε πρώτα τον primary
     try {
         System.out.println("[Master] PLAY: player=" + playerId
             + " game=" + gameName + " -> primary=" + primaryIdx);
-        String response = workers.get(primaryIdx)
+        response = workers.get(primaryIdx)
             .sendAndReceive("PLAY|" + playerId + "|" + gameName + "|" + betAmount);
+        servedBy = primaryIdx;
         System.out.println("[Master] PLAY result: " + response);
-        return response;
     } catch (IOException e) {
         // Primary έπεσε → failover στον replica
-        System.out.println("[Master] Primary worker " + primaryIdx 
+        System.out.println("[Master] Primary worker " + primaryIdx
             + " failed! Failing over to replica=" + replicaIdx);
-        String response = workers.get(replicaIdx)
+        response = workers.get(replicaIdx)
             .sendAndReceive("PLAY|" + playerId + "|" + gameName + "|" + betAmount);
+        servedBy = replicaIdx;
         System.out.println("[Master] PLAY result from replica: " + response);
-        return response;
     }
+
+    // Active replication: ο κόμβος που ΔΕΝ εξυπηρέτησε το ποντάρισμα πρέπει
+    // να μάθει το αποτέλεσμα, αλλιώς τα στατιστικά του (game/player profit)
+    // μένουν εκτός συγχρονισμού και χάνονται αν πέσει ο κόμβος που τα έχει.
+    if (workers.size() > 1 && replicaIdx != primaryIdx
+            && response != null && (response.startsWith("WIN|") || response.startsWith("LOSS|"))) {
+        int otherIdx = (servedBy == primaryIdx) ? replicaIdx : primaryIdx;
+        replicateBetOutcome(otherIdx, playerId, gameName, betAmount, response);
+    }
+
+    return response;
 }
+
+    // ── replicateBetOutcome: sygxronismos apotelesmatos se ton allo komvo ──
+    private void replicateBetOutcome(int workerIdx, String playerId, String gameName,
+                                      String betAmount, String playResponse) {
+        double winAmount = playResponse.startsWith("WIN|")
+            ? Double.parseDouble(playResponse.substring("WIN|".length()))
+            : 0.0;
+        try {
+            workers.get(workerIdx).sendAndReceive(
+                "REPLICATE_BET|" + playerId + "|" + gameName + "|" + betAmount + "|" + winAmount);
+            System.out.println("[Master] Replicated bet outcome to worker " + workerIdx);
+        } catch (IOException e) {
+            System.out.println("[Master] Could not replicate bet outcome to worker "
+                + workerIdx + ": " + e.getMessage());
+        }
+    }
 
     // ── ADD_BALANCE: broadcast σε ΟΛΟΥΣ τους Workers παράλληλα ──────
     // Όλοι οι Workers πρέπει να γνωρίζουν το balance για να επαληθεύουν πονταρίσματα
@@ -237,15 +267,32 @@ public class ClientHandler extends Thread {
         return mapReduceStats("STATS_PLAYER|" + parts[1]);
     }
 
-    // ── RATE_GAME: routing στον Worker που έχει το παιχνίδι ──────────
+    // ── RATE_GAME: routing στον primary + replication στον replica ──────
 private String handleRateGame(String[] parts) throws IOException {
     if (parts.length < 4) return "ERROR|Invalid RATE_GAME format";
     String playerId = parts[1];
     String gameName = parts[2];
     String stars    = parts[3];
-    int workerIdx = Master.getWorkerIndex(gameName, workers.size());
-    return workers.get(workerIdx).sendAndReceive(
+
+    int primaryIdx = Master.getWorkerIndex(gameName, workers.size());
+    int replicaIdx = Master.getReplicaIndex(gameName, workers.size());
+
+    String result = workers.get(primaryIdx).sendAndReceive(
         "RATE_GAME|" + playerId + "|" + gameName + "|" + stars);
+
+    // Το ίδιο rating πρέπει να εφαρμοστεί και στον replica ώστε τα
+    // αστέρια του παιχνιδιού να μείνουν συγχρονισμένα στους δύο κόμβους.
+    if (workers.size() > 1 && replicaIdx != primaryIdx) {
+        try {
+            workers.get(replicaIdx).sendAndReceive(
+                "RATE_GAME|" + playerId + "|" + gameName + "|" + stars);
+        } catch (IOException e) {
+            System.out.println("[Master] Could not replicate rating to worker "
+                + replicaIdx + ": " + e.getMessage());
+        }
+    }
+
+    return result;
 }
 
     private String mapReduceStats(String query) throws IOException {
@@ -263,7 +310,16 @@ private String handleRateGame(String[] parts) throws IOException {
             try {
                 t.join();
                 if (t.getResult() != null && !t.getResult().isEmpty()) {
-                    partialResults.append(t.getResult()).append(";");
+                    String result = t.getResult();
+                    // Αφαιρούμε το STATS| prefix που προσθέτει ο Worker — αλλιώς
+                    // το "|" του μπερδεύεται με το "|" του REDUCE_STATS| μηνύματος
+                    // παρακάτω και χάνονται όλα τα partials εκτός του τελευταίου.
+                    if (result.startsWith("STATS|")) {
+                        result = result.substring("STATS|".length());
+                    }
+                    if (!result.isEmpty()) {
+                        partialResults.append(result);
+                    }
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

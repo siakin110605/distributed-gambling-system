@@ -5,7 +5,7 @@
     android:orientation="vertical"
     android:gravity="center"
     android:padding="32dp"
-    android:background="#1A1A2E">
+    android:background="@color/bg_dark">
 
     <!-- Τίτλος -->
     <TextView
@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:text="💰 Προσθήκη Balance"
         android:textSize="26sp"
-        android:textColor="#E94560"
+        android:textColor="@color/accent"
         android:textStyle="bold"
         android:layout_marginBottom="8dp"/>
 
@@ -23,7 +23,7 @@
         android:layout_height="wrap_content"
         android:text="Player: "
         android:textSize="14sp"
-        android:textColor="#888888"
+        android:textColor="@color/text_muted"
         android:layout_marginBottom="32dp"/>
 
     <!-- Ποσό -->
@@ -31,7 +31,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Ποσό FUN tokens:"
-        android:textColor="#CCCCCC"
+        android:textColor="@color/text_secondary"
         android:textSize="14sp"
         android:layout_marginBottom="4dp"/>
 
@@ -40,9 +40,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="100"
-        android:textColorHint="#888888"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#E94560"
+        android:textColorHint="@color/text_muted"
+        android:textColor="@color/text_primary"
+        android:background="@drawable/bg_input"
         android:inputType="numberDecimal"
         android:padding="12dp"
         android:layout_marginBottom="24dp"/>
@@ -54,8 +54,8 @@
         android:layout_height="56dp"
         android:text="💰  Προσθήκη"
         android:textSize="18sp"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#E94560"
+        android:textColor="@color/text_primary"
+        android:backgroundTint="@color/accent"
         android:layout_marginBottom="24dp"/>
 
     <!-- Loading -->

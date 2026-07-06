@@ -20,9 +20,8 @@ public class SearchActivity extends AppCompatActivity {
     private ListView listGames;
 
     private String playerId;
-    private List<String> gameNames = new ArrayList<>();
     private List<String> gameJsonList = new ArrayList<>();
-    private ArrayAdapter<String> adapter;
+    private GameListAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,17 +54,17 @@ public class SearchActivity extends AppCompatActivity {
         betAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerBet.setAdapter(betAdapter);
 
-        // ListView adapter
-        adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, gameNames);
+        // ListView adapter — κάρτα ανά παιχνίδι (item_game.xml)
+        adapter = new GameListAdapter(this, gameJsonList);
         listGames.setAdapter(adapter);
 
         // Κλικ σε παιχνίδι → PlayActivity
         listGames.setOnItemClickListener((parent, view, position, id) -> {
+            String gameJson = gameJsonList.get(position);
             Intent intent = new Intent(this, PlayActivity.class);
             intent.putExtra("playerId", playerId);
-            intent.putExtra("gameJson", gameJsonList.get(position));
-            intent.putExtra("gameName", gameNames.get(position));
+            intent.putExtra("gameJson", gameJson);
+            intent.putExtra("gameName", extractField(gameJson, "GameName"));
             startActivity(intent);
         });
 
@@ -84,7 +83,6 @@ public class SearchActivity extends AppCompatActivity {
         progressBar.setVisibility(View.VISIBLE);
         btnSearch.setEnabled(false);
         tvResults.setText("Αναζήτηση...");
-        gameNames.clear();
         gameJsonList.clear();
         adapter.notifyDataSetChanged();
 
@@ -117,16 +115,11 @@ public class SearchActivity extends AppCompatActivity {
                 String[] games = data.split(";");
                 for (String gameJson : games) {
                     if (gameJson.trim().isEmpty()) continue;
-                    String name = extractField(gameJson, "GameName");
-                    String risk2 = extractField(gameJson, "RiskLevel");
-                    String minBet = extractField(gameJson, "MinBet");
-                    String stars2 = extractField(gameJson, "Stars");
-                    gameNames.add(name + " | " + risk2 + " | ⭐" + stars2 + " | Min: " + minBet + " FUN");
                     gameJsonList.add(gameJson);
                 }
 
                 adapter.notifyDataSetChanged();
-                tvResults.setText("Βρέθηκαν " + gameNames.size() + " παιχνίδια:");
+                tvResults.setText("Βρέθηκαν " + gameJsonList.size() + " παιχνίδια:");
             });
         });
     }

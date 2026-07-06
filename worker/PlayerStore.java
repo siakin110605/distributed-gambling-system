@@ -103,6 +103,32 @@ public class PlayerStore {
             + " win=" + winAmount + " profit=" + playerProfit);
     }
 
+    // ── REPLICATE BET (bonus: active replication) ────────────────────
+    /**
+     * Εφαρμόζει ένα ήδη αποφασισμένο αποτέλεσμα πονταρίσματος (που έπαιξε
+     * ο άλλος κόμβος — primary ή replica) σε αυτόν εδώ τον κόμβο, ώστε
+     * balance/game-stats/player-stats να μείνουν απολύτως συγχρονισμένα.
+     * Ίδιος υπολογισμός με deductBalance()+recordBet() μαζί, χωρίς όμως
+     * να ξαναγίνει έλεγχος επαρκούς balance (το ποντάρισμα έχει ήδη
+     * εγκριθεί και εκτελεστεί στον κόμβο που το εξυπηρέτησε).
+     */
+    public synchronized void applyReplicatedBet(String playerId, String gameName,
+                                                 double betAmount, double winAmount) {
+        double current = balances.getOrDefault(playerId, 0.0);
+        balances.put(playerId, current - betAmount + winAmount);
+
+        double playerProfit = winAmount - betAmount;
+        double currentPlayerStat = playerStats.getOrDefault(playerId, 0.0);
+        playerStats.put(playerId, currentPlayerStat + playerProfit);
+
+        double systemProfit = -playerProfit;
+        double currentGameStat = gameStats.getOrDefault(gameName, 0.0);
+        gameStats.put(gameName, currentGameStat + systemProfit);
+
+        System.out.println("[PlayerStore] Replicated bet applied: player=" + playerId
+            + " game=" + gameName + " bet=" + betAmount + " win=" + winAmount);
+    }
+
     // ── statistika paikth ────────────────────────────────────────────
     /**
      * Επιστρέφει το συνολικό κέρδος/ζημιά του παίκτη.

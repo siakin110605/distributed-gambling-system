@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="24dp"
-    android:background="#1A1A2E">
+    android:background="@color/bg_dark">
 
     <!-- Τίτλος -->
     <TextView
@@ -12,9 +12,9 @@
         android:layout_height="wrap_content"
         android:text="📊 Στατιστικά"
         android:textSize="26sp"
-        android:textColor="#E94560"
+        android:textColor="@color/accent"
         android:textStyle="bold"
-        android:layout_marginBottom="8dp"/>
+        android:layout_marginBottom="4dp"/>
 
     <TextView
         android:id="@+id/tvPlayerId"
@@ -22,8 +22,8 @@
         android:layout_height="wrap_content"
         android:text="Player: "
         android:textSize="14sp"
-        android:textColor="#888888"
-        android:layout_marginBottom="24dp"/>
+        android:textColor="@color/text_muted"
+        android:layout_marginBottom="20dp"/>
 
     <!-- Κουμπί Stats Player -->
     <Button
@@ -31,46 +31,53 @@
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:text="👤  Κέρδη/Ζημιές Παίκτη"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#E94560"
-        android:layout_marginBottom="16dp"/>
+        android:textColor="@color/text_primary"
+        android:backgroundTint="@color/accent"
+        android:layout_marginBottom="20dp"/>
 
     <!-- Divider -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#333333"
-        android:layout_marginBottom="16dp"/>
+        android:background="@color/divider"
+        android:layout_marginBottom="20dp"/>
 
-    <!-- Provider input -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Στατιστικά ανά Provider:"
-        android:textColor="#CCCCCC"
-        android:textSize="14sp"
-        android:layout_marginBottom="4dp"/>
-
-    <EditText
-        android:id="@+id/etProvider"
+    <!-- Provider input σε κάρτα -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Όνομα Provider"
-        android:textColorHint="#888888"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#E94560"
-        android:padding="10dp"
-        android:layout_marginBottom="12dp"/>
+        android:orientation="vertical"
+        android:background="@drawable/bg_card"
+        android:padding="16dp"
+        android:layout_marginBottom="24dp">
 
-    <!-- Κουμπί Stats Provider -->
-    <Button
-        android:id="@+id/btnStatsProvider"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="🏢  Κέρδη/Ζημιές Provider"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#16213E"
-        android:layout_marginBottom="24dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Στατιστικά ανά Provider"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:layout_marginBottom="8dp"/>
+
+        <EditText
+            android:id="@+id/etProvider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Όνομα Provider"
+            android:textColorHint="@color/text_muted"
+            android:textColor="@color/text_primary"
+            android:background="@drawable/bg_input"
+            android:padding="10dp"
+            android:layout_marginBottom="12dp"/>
+
+        <Button
+            android:id="@+id/btnStatsProvider"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="🏢  Κέρδη/Ζημιές Provider"
+            android:textColor="@color/text_primary"
+            android:backgroundTint="@color/surface_light"/>
+    </LinearLayout>
 
     <!-- Loading -->
     <ProgressBar
@@ -93,9 +100,9 @@
             android:layout_height="wrap_content"
             android:text=""
             android:textSize="16sp"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/text_primary"
             android:padding="16dp"
-            android:background="#16213E"
+            android:background="@drawable/bg_card"
             android:lineSpacingExtra="6dp"/>
 
     </ScrollView>
